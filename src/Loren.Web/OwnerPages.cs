@@ -69,28 +69,41 @@ internal static class OwnerPages
     applyTheme(document.documentElement.dataset.theme || 'graphite-cyan', false);
     themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
+    const loginButton = form.querySelector('button[type="submit"]');
+    let loginPending = false;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (loginPending) return;
+      loginPending = true;
+      loginButton.disabled = true;
       error.textContent = '';
 
-      const response = await fetch('/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: password.value })
-      });
+      try {
+        const response = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: password.value })
+        });
 
-      if (response.ok) {
-        location.assign('/');
-        return;
+        if (response.ok) {
+          location.assign('/');
+          return;
+        }
+
+        if (response.status === 503) {
+          error.textContent = 'Máy chủ Loren chưa cấu hình xác thực chủ tài khoản.';
+        } else if (response.status === 401) {
+          error.textContent = 'Mật khẩu chủ tài khoản không đúng.';
+          password.select();
+        } else {
+          error.textContent = 'Không thể đăng nhập. Vui lòng thử lại.';
+        }
+      } catch {
+        error.textContent = 'Không thể kết nối máy chủ Loren. Vui lòng thử lại.';
+      } finally {
+        loginPending = false;
+        loginButton.disabled = false;
       }
-
-      if (response.status === 503) {
-        error.textContent = 'Máy chủ Loren chưa cấu hình xác thực chủ tài khoản.';
-        return;
-      }
-
-      error.textContent = 'Mật khẩu chủ tài khoản không đúng.';
-      password.select();
     });
   </script>
 </body>
@@ -296,7 +309,7 @@ internal static class OwnerPages
     </div>
   </header>
 
-  <main class="workspace">
+  <main class="workspace" aria-label="Loren owner console">
     <aside class="side-panel" id="context-panel" aria-label="Ngữ cảnh và hoạt động">
       <section class="pane">
         <span class="pane-title"><b>1</b> cuộc trò chuyện</span>
