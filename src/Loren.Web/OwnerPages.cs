@@ -309,7 +309,7 @@ internal static class OwnerPages
     </div>
   </header>
 
-  <main class="workspace">
+  <main class="workspace" aria-label="Loren owner console">
     <aside class="side-panel" id="context-panel" aria-label="Ngữ cảnh và hoạt động">
       <section class="pane">
         <span class="pane-title"><b>1</b> cuộc trò chuyện</span>
